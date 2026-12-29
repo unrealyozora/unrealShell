@@ -93,7 +93,7 @@ alias vi = nvim
 alias gs = git status
 alias ga = git add 
 alias gc = git commit
-alias oracle = ssh oracleVps
+alias oracle = ssh -t oracleVps nu
 
 def --env config-nu [] {
   cd ~\AppData\Roaming\nushell\
