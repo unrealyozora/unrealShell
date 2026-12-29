@@ -1,7 +1,6 @@
 # config.nu
 #
 # Installed by:
-$env.
 # version = "0.111.0"
 #
 # This file is used to override default Nushell settings, define
@@ -22,12 +21,11 @@ $env.config.buffer_editor = "nvim"
 $env.config.edit_mode = 'vi'
 $env.config.shell_integration.osc133 = false
 $env.config.shell_integration.osc633 = false
-$env.ZELLIJ_CONFIG_DIR = "C:\\Users\\tomma\\.config\\zellij"
 
 $env.LS_COLORS = "di=01;34:ln=01;36:ex=01;32:ow=01;34:tw=01;34:st=01;34:su=01;31:sg=01;31"
 
 # Git autocompletion, other found at https://github.com/nushell/nu_scripts/tree/main/custom-completions
-source ./git-completions.nu
+source ~/.config/nushell/git-completions.nu
 
 def root --env [] {
     mut dir = (pwd)
@@ -65,51 +63,26 @@ def --env y [...args] {
 
 
 def dev --env [] {
-  cd ~\Dev\ 
+  cd ($env.HOME | path join "Dev")
 }
 
 def home --env [] {
   cd ~
 }
 
-def vimconf --env [] {
-  cd ~\AppData\Local\nvim\
-  nvim . 
-}
-
-def wt-tab [] {
-  let cwd = (pwd)
-  ^wt new-tab -d $cwd
-}
-alias t = wt-tab
-
-def wt-dev-tab [] {
-  let cwd = (pwd)
-  ^wt new-tab -d $cwd -p "VSPowerShell" 
-}
-alias dt = wt-dev-tab
 alias vi = nvim
-
 alias gs = git status
 alias ga = git add 
 alias gc = git commit
 alias oracle = ssh -t oracleVps nu
 
-def --env config-nu [] {
-  cd ~\AppData\Roaming\nushell\
-}
-alias nudir = config-nu
+const os_file = (
+  if $nu.os-info.name == "windows" {
+    "os/windows.nu"
+  } else {
+    "os/linux.nu"
+  }
+)
+source $os_file
 
-
-source ~\catppuccin_mocha.nu 
-oh-my-posh init nu --config 'catppuccin_mocha'
-source ~/.zoxide.nu
-
-# --- Neovim instances -------------------------------------------------------
-# new: %LOCALAPPDATA%\nvim + nvim-data (default app name)
-def --wrapped nvim-new [...args: string] { ^nvim ...$args }
-# old: nvim.bak + nvim-data.bak (via junctions nvim-bak / nvim-bak-data)
-def --wrapped nvim-old [...args: string] {
-  with-env { NVIM_APPNAME: "nvim-bak" } { ^nvim ...$args }
-}
-alias vi-old = nvim-old
+source ($nu.default-config-dir | path join "catppuccin_mocha.nu")
